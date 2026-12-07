@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Esmaül Hüsna Ezber Kartları</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff; }
+  h1 { font-size: 1.5rem; margin-bottom: 5px; color: #e8c97a; text-align: center; }
+  .subtitle { font-size: 0.85rem; color: #aaa; margin-bottom: 20px; text-align: center; }
+  .progress-bar { width: 90%; max-width: 420px; height: 6px; background: #333; border-radius: 3px; margin-bottom: 15px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #e8c97a, #d4a843); border-radius: 3px; transition: width 0.4s ease; width: 0%; }
+  .counter { font-size: 0.9rem; color: #ccc; margin-bottom: 20px; font-weight: 600; }
+  .card-container { width: 90%; max-width: 420px; height: 350px; perspective: 1000px; cursor: pointer; margin-bottom: 25px; }
+  .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 20px; }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); border: 2px solid rgba(232, 201, 122, 0.3); }
+  .card-front { background: linear-gradient(145deg, #1e2a4a, #2a1e3e); }
+  .card-back { background: linear-gradient(145deg, #2a1e3e, #1e2a4a); transform: rotateY(180deg); }
+  .arabic { font-family: 'Traditional Arabic', 'Scheherazade', 'Amiri', serif; font-size: 3rem; color: #e8c97a; margin-bottom: 15px; line-height: 1.4; text-align: center; direction: rtl; }
+  .transliteration { font-size: 1.3rem; color: #fff; font-weight: 600; margin-bottom: 8px; text-align: center; }
+  .card-number { position: absolute; top: 15px; right: 20px; font-size: 0.8rem; color: rgba(232, 201, 122, 0.5); font-weight: 600; }
+  .hint { position: absolute; bottom: 15px; font-size: 0.75rem; color: #888; font-style: italic; }
+  .meaning-label { font-size: 0.75rem; color: #e8c97a; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; font-weight: 600; }
+  .meaning { font-size: 1.1rem; color: #fff; text-align: center; line-height: 1.6; padding: 0 10px; }
+  .controls { display: flex; gap: 15px; align-items: center; }
+  button { background: linear-gradient(145deg, #e8c97a, #d4a843); border: none; color: #1a1a2e; padding: 12px 24px; font-size: 1rem; font-weight: 700; border-radius: 12px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s; box-shadow: 0 4px 15px rgba(232, 201, 122, 0.3); }
+  button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(232, 201, 122, 0.5); }
+  button:disabled { opacity: 0.35; cursor: not-allowed; }
+  .flip-btn { background: linear-gradient(145deg, #6a5acd, #483d8b); color: #fff; box-shadow: 0 4px 15px rgba(106, 90, 205, 0.3); }
+  .flip-btn:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(106, 90, 205, 0.5); }
+  .audio-btn { margin-top: 14px; padding: 10px 18px; font-size: 0.9rem; background: linear-gradient(145deg, #3b8f78, #246653); color: #fff; box-shadow: 0 4px 15px rgba(59,143,120,0.25); }
+  .audio-note { margin-top: 8px; color: #aab; font-size: 0.68rem; text-align: center; line-height: 1.35; }
+  .keyboard-hint { margin-top: 20px; font-size: 0.75rem; color: #666; text-align: center; }
+  @media (max-width: 480px) { .card-container { height: 320px; } .arabic { font-size: 2.4rem; } .transliteration { font-size: 1.1rem; } .meaning { font-size: 0.95rem; } button { padding: 10px 18px; font-size: 0.9rem; } }
+</style>
+</head>
+<body>
+<h1>Esmaül Hüsna Ezber Kartları</h1>
+<p class="subtitle">Karta tıkla → anlamını gör · Önce Arapça + okunuşu, arkada manası</p>
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+<div class="counter" id="counter">1 / 99</div>
+<div class="card-container" id="cardContainer" onclick="flipCard()">
+  <div class="card" id="card">
+    <div class="card-face card-front">
+      <div class="card-number" id="cardNumFront">#1</div>
+      <div class="arabic" id="arabicText"></div>
+      <div class="transliteration" id="translitText"></div>
+      <button class="audio-btn" id="audioBtn" type="button" onclick="toggleAudio(event)">▶ Bu ismi dinle</button><div class="audio-note">Her kartta yalnızca o kartta yazan Arapça isim seslendirilir. Ses otomatik olarak kart değişiminde çalar.</div>
+      <div class="hint">Kartı çevirmek için tıkla</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="card-number" id="cardNumBack">#1</div>
+      <div class="meaning-label">Anlamı</div>
+      <div class="meaning" id="meaningText"></div>
+      <div class="hint">Kartı çevirmek için tıkla</div>
+    </div>
+  </div>
+</div>
+<div class="controls">
+  <button id="prevBtn" onclick="prevCard()">← Önceki</button>
+  <button class="flip-btn" onclick="flipCard()">Çevir</button>
+  <button id="nextBtn" onclick="nextCard()">Sonraki →</button>
+</div>
+<p class="keyboard-hint">Klavye: ← → ile gezin · Boşluk ile çevir</p>
+
+<script>
+const esmaData = [
+  { arapca: "الله", okunus: "Allah", anlam: "Yaratıcının öz adı; eşi ve benzeri olmayan." },
+  { arapca: "الرَّحْمَنُ", okunus: "Er-Rahman", anlam: "Dünyada bütün mahlûkatına merhamet eden." },
+  { arapca: "الرَّحِيمُ", okunus: "Er-Rahim", anlam: "Ahirette müminlere sonsuz ikramda bulunan." },
+  { arapca: "الْمَلِكُ", okunus: "El-Melik", anlam: "Mülkün, kâinatın sahibi ve mutlak hükümdarı." },
+  { arapca: "الْقُدُّوسُ", okunus: "El-Kuddûs", anlam: "Her türlü eksiklikten uzak, tertemiz olan." },
+  { arapca: "السَّلَامُ", okunus: "Es-Selam", anlam: "Esenlik veren, kullarını selamete çıkaran." },
+  { arapca: "الْمُؤْمِنُ", okunus: "El-Mü'min", anlam: "Güven veren, emniyet ihsan eden." },
+  { arapca: "الْمُهَيْمِنُ", okunus: "El-Müheymin", anlam: "Koruyup gözeten, her şeyi gözetleyen." },
+  { arapca: "الْعَزِيزُ", okunus: "El-Aziz", anlam: "Mağlup edilemeyen, izzet ve şeref sahibi." },
+  { arapca: "الْجَبَّارُ", okunus: "El-Cebbar", anlam: "Dilediğini yaptıran, kırılanı onaran." },
+  { arapca: "الْمُتَكَبِّرُ", okunus: "El-Mütekebbir", anlam: "Büyüklükte eşi olmayan, azamet sahibi." },
+  { arapca: "الْخَالِقُ", okunus: "El-Halık", anlam: "Her şeyi yoktan yaratan." },
+  { arapca: "الْبَارِئُ", okunus: "El-Bâri", anlam: "Her şeyi uyum içinde var eden." },
+  { arapca: "الْمُصَوِّرُ", okunus: "El-Musavvir", anlam: "Her varlığa şekil ve suret veren." },
+  { arapca: "الْغَفَّارُ", okunus: "El-Gaffar", anlam: "Günahları çokça örten, bağışlayan." },
+  { arapca: "الْقَهَّارُ", okunus: "El-Kahhar", anlam: "Her şeye galip, kudretiyle boyun eğdiren." },
+  { arapca: "الْوَهَّابُ", okunus: "El-Vehhab", anlam: "Karşılıksız bol bol veren." },
+  { arapca: "الرَّزَّاقُ", okunus: "Er-Rezzak", anlam: "Bütün mahlûkatın rızkını veren." },
+  { arapca: "الْفَتَّاحُ", okunus: "El-Fettah", anlam: "Kapalı kapıları açan, zorlukları çözen." },
+  { arapca: "الْعَلِيمُ", okunus: "El-Alim", anlam: "Her şeyi hakkıyla bilen." },
+  { arapca: "الْقَابِضُ", okunus: "El-Kabıd", anlam: "Dilediğine darlık veren, tutan." },
+  { arapca: "الْبَاسِطُ", okunus: "El-Basıt", anlam: "Dilediğine genişlik ve bolluk veren." },
+  { arapca: "الْخَافِضُ", okunus: "El-Hafıd", anlam: "Dilediğini alçaltan." },
+  { arapca: "الرَّافِعُ", okunus: "Er-Rafi'", anlam: "Dilediğini yücelten." },
+  { arapca: "الْمُعِزُّ", okunus: "El-Muizz", anlam: "Dilediğine izzet ve şeref veren." },
+  { arapca: "الْمُذِلُّ", okunus: "El-Müzill", anlam: "Dilediğini zelil kılan." },
+  { arapca: "السَّمِيعُ", okunus: "Es-Semi'", anlam: "Her şeyi işiten." },
+  { arapca: "الْبَصِيرُ", okunus: "El-Basir", anlam: "Her şeyi gören." },
+  { arapca: "الْحَكَمُ", okunus: "El-Hakem", anlam: "Mutlak hüküm veren, adaletle hükmeden." },
+  { arapca: "الْعَدْلُ", okunus: "El-Adl", anlam: "Mutlak adil olan." },
+  { arapca: "اللَّطِيفُ", okunus: "El-Latif", anlam: "Lütuf sahibi, en ince işleri bilen." },
+  { arapca: "الْخَبِيرُ", okunus: "El-Habir", anlam: "Her şeyden haberdar olan." },
+  { arapca: "الْحَلِيمُ", okunus: "El-Halim", anlam: "Acele etmeyen, yumuşak davranan." },
+  { arapca: "الْعَظِيمُ", okunus: "El-Azim", anlam: "Azamet sahibi, büyüklükte eşsiz." },
+  { arapca: "الْغَفُورُ", okunus: "El-Gafur", anlam: "Çok bağışlayan, mağfireti bol." },
+  { arapca: "الشَّكُورُ", okunus: "Eş-Şekur", anlam: "Az amele çok karşılık veren." },
+  { arapca: "الْعَلِيُّ", okunus: "El-Aliyy", anlam: "Yüceler yücesi." },
+  { arapca: "الْكَبِيرُ", okunus: "El-Kebir", anlam: "Büyüklükte sınır olmayan." },
+  { arapca: "الْحَفِيظُ", okunus: "El-Hafiz", anlam: "Her şeyi koruyup gözeten." },
+  { arapca: "الْمُقِيتُ", okunus: "El-Mukit", anlam: "Her canlının gıdasını veren." },
+  { arapca: "الْحَسِيبُ", okunus: "El-Hasib", anlam: "Kullarının hesabını gören." },
+  { arapca: "الْجَلِيلُ", okunus: "El-Celil", anlam: "Celal ve azamet sahibi." },
+  { arapca: "الْكَرِيمُ", okunus: "El-Kerim", anlam: "Cömertliği sınırsız olan." },
+  { arapca: "الرَّقِيبُ", okunus: "Er-Rakib", anlam: "Her varlığı gözetleyen." },
+  { arapca: "الْمُجِيبُ", okunus: "El-Mucib", anlam: "Dualara karşılık veren." },
+  { arapca: "الْوَاسِعُ", okunus: "El-Vasi'", anlam: "İlmi ve rahmeti geniş olan." },
+  { arapca: "الْحَكِيمُ", okunus: "El-Hakim", anlam: "Her işi hikmetle yapan." },
+  { arapca: "الْوَدُودُ", okunus: "El-Vedud", anlam: "Seven ve sevilen." },
+  { arapca: "الْمَجِيدُ", okunus: "El-Mecid", anlam: "Şanı yüce, ikramı bol." },
+  { arapca: "الْبَاعِثُ", okunus: "El-Bais", anlam: "Ölüleri dirilten." },
+  { arapca: "الشَّهِيدُ", okunus: "Eş-Şehid", anlam: "Her şeye şahit olan." },
+  { arapca: "الْحَقُّ", okunus: "El-Hakk", anlam: "Varlığı gerçek olan." },
+  { arapca: "الْوَكِيلُ", okunus: "El-Vekil", anlam: "İşleri üstlenen, güvenilen." },
+  { arapca: "الْقَوِيُّ", okunus: "El-Kaviyy", anlam: "Kudreti sonsuz, güçlü." },
+  { arapca: "الْمَتِينُ", okunus: "El-Metin", anlam: "Çok sağlam, sarsılmaz." },
+  { arapca: "الْوَلِيُّ", okunus: "El-Veliyy", anlam: "Dost ve yardımcı." },
+  { arapca: "الْحَمِيدُ", okunus: "El-Hamid", anlam: "Hamde layık olan." },
+  { arapca: "الْمُحْصِي", okunus: "El-Muhsi", anlam: "Her şeyi tek tek sayan." },
+  { arapca: "الْمُبْدِئُ", okunus: "El-Mübdi", anlam: "İlk defa yaratan." },
+  { arapca: "الْمُعِيدُ", okunus: "El-Muid", anlam: "Yeniden dirilten." },
+  { arapca: "الْمُحْيِي", okunus: "El-Muhyi", anlam: "Hayat veren." },
+  { arapca: "الْمُمِيتُ", okunus: "El-Mümit", anlam: "Ölümü yaratan." },
+  { arapca: "الْحَيُّ", okunus: "El-Hayy", anlam: "Diri, hayat sahibi." },
+  { arapca: "الْقَيُّومُ", okunus: "El-Kayyum", anlam: "Her şeyi ayakta tutan." },
+  { arapca: "الْوَاجِدُ", okunus: "El-Vacid", anlam: "Dilediğini bulan, hiçbir şeye muhtaç olmayan." },
+  { arapca: "الْمَاجِدُ", okunus: "El-Macid", anlam: "Şanı büyük, kadri yüce." },
+  { arapca: "الْوَاحِدُ", okunus: "El-Vahid", anlam: "Tek, bir olan." },
+  { arapca: "الصَّمَدُ", okunus: "Es-Samed", anlam: "Hiçbir şeye ihtiyacı olmayan." },
+  { arapca: "الْقَادِرُ", okunus: "El-Kadir", anlam: "Her şeye gücü yeten." },
+  { arapca: "الْمُقْتَدِرُ", okunus: "El-Muktedir", anlam: "Dilediği gibi tasarruf eden." },
+  { arapca: "الْمُقَدِّمُ", okunus: "El-Mukaddim", anlam: "Dilediğini öne alan." },
+  { arapca: "الْمُؤَخِّرُ", okunus: "El-Muahhir", anlam: "Dilediğini geriye bırakan." },
+  { arapca: "الْأَوَّلُ", okunus: "El-Evvel", anlam: "Başlangıcı olmayan." },
+  { arapca: "الْآخِرُ", okunus: "El-Ahir", anlam: "Sonu olmayan." },
+  { arapca: "الظَّاهِرُ", okunus: "Ez-Zahir", anlam: "Varlığı aşikâr olan." },
+  { arapca: "الْبَاطِنُ", okunus: "El-Batın", anlam: "Gizliliklerin iç yüzünü bilen." },
+  { arapca: "الْوَالِي", okunus: "El-Vali", anlam: "Kâinatı idare eden." },
+  { arapca: "الْمُتَعَالِي", okunus: "El-Müteali", anlam: "Eksikliklerden münezzeh, yüce." },
+  { arapca: "الْبَرُّ", okunus: "El-Berr", anlam: "İyiliği bol, ihsanı çok." },
+  { arapca: "التَّوَّابُ", okunus: "Et-Tevvab", anlam: "Tevbeleri kabul eden." },
+  { arapca: "الْمُنْتَقِمُ", okunus: "El-Müntekim", anlam: "Suçluları adaletle cezalandıran." },
+  { arapca: "الْعَفُوُّ", okunus: "El-Afuww", anlam: "Affı çok, günahları silen." },
+  { arapca: "الرَّءُوفُ", okunus: "Er-Rauf", anlam: "Çok şefkatli, çok merhametli." },
+  { arapca: "مَالِكُ الْمُلْكِ", okunus: "Malikü'l-Mülk", anlam: "Mülkün mutlak sahibi." },
+  { arapca: "ذُو الْجَلَالِ وَالْإِكْرَامِ", okunus: "Zü'l-Celali ve'l-İkram", anlam: "Celal ve ikram sahibi." },
+  { arapca: "الْمُقْسِطُ", okunus: "El-Muksit", anlam: "Adaletle hükmeden." },
+  { arapca: "الْجَامِعُ", okunus: "El-Cami'", anlam: "Toplayan, bir araya getiren." },
+  { arapca: "الْغَنِيُّ", okunus: "El-Ganiyy", anlam: "Zengin, hiçbir şeye muhtaç değil." },
+  { arapca: "الْمُغْنِي", okunus: "El-Mugni", anlam: "Dilediğini zengin eden." },
+  { arapca: "الْمَانِعُ", okunus: "El-Mani'", anlam: "Engelleyen, koruyan." },
+  { arapca: "الضَّارُّ", okunus: "Ed-Darr", anlam: "Dilediğine zarar veren." },
+  { arapca: "النَّافِعُ", okunus: "En-Nafi'", anlam: "Fayda veren." },
+  { arapca: "النُّورُ", okunus: "En-Nur", anlam: "Alemleri nurlandıran." },
+  { arapca: "الْهَادِي", okunus: "El-Hadi", anlam: "Hidayet veren." },
+  { arapca: "الْبَدِيعُ", okunus: "El-Bedi'", anlam: "Eşsiz ve güzel yaratan." },
+  { arapca: "الْبَاقِي", okunus: "El-Baki", anlam: "Varlığının sonu olmayan." },
+  { arapca: "الْوَارِثُ", okunus: "El-Varis", anlam: "Her şeyin gerçek sahibi." },
+  { arapca: "الرَّشِيدُ", okunus: "Er-Reşid", anlam: "Doğru yolu gösteren." },
+  { arapca: "الصَّبُورُ", okunus: "Es-Sabur", anlam: "Çok sabırlı." }
+];
+
+let currentIndex = 0, isFlipped = false;
+const card = document.getElementById('card');
+const arabicText = document.getElementById('arabicText');
+const translitText = document.getElementById('translitText');
+const meaningText = document.getElementById('meaningText');
+const cardNumFront = document.getElementById('cardNumFront');
+const cardNumBack = document.getElementById('cardNumBack');
+const counter = document.getElementById('counter');
+const progressFill = document.getElementById('progressFill');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const audioBtn = document.getElementById('audioBtn');
+
+let speaking = false;
+let maleVoice = null;
+
+// Erkek Arapça sesi seç
+function pickMaleArabicVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  // Arapça sesleri filtrele
+  const arabicVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+  // Önce erkek olduğu isminden anlaşılan sesleri dene
+  const maleHints = ['male', 'majed', 'tarik', 'hamed', 'naayf', 'maged', 'mohammed', 'omar', 'ali', 'abdullah', 'faisal', 'khalid'];
+  let found = arabicVoices.find(v => maleHints.some(h => v.name.toLowerCase().includes(h)));
+  // Bulunamazsa ilk Arapça sesi kullan (çoğu sistemde varsayılan Arapça ses erkektir)
+  if (!found && arabicVoices.length > 0) found = arabicVoices[0];
+  return found || null;
+}
+
+function refreshVoices() {
+  maleVoice = pickMaleArabicVoice();
+}
+
+if ('speechSynthesis' in window) {
+  refreshVoices();
+  window.speechSynthesis.onvoiceschanged = refreshVoices;
+}
+
+function renderCard(autoSpeak = true) {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  speaking = false;
+  audioBtn.textContent = '▶ Bu ismi dinle';
+  const item = esmaData[currentIndex];
+  arabicText.textContent = item.arapca;
+  translitText.textContent = item.okunus;
+  meaningText.textContent = item.anlam;
+  cardNumFront.textContent = '#' + (currentIndex + 1);
+  cardNumBack.textContent = '#' + (currentIndex + 1);
+  counter.textContent = (currentIndex + 1) + ' / ' + esmaData.length;
+  progressFill.style.width = ((currentIndex + 1) / esmaData.length * 100) + '%';
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.disabled = currentIndex === esmaData.length - 1;
+  if (isFlipped) { card.classList.remove('flipped'); isFlipped = false; }
+
+  // Otomatik seslendirme (kullanıcı etkileşiminden sonra izin verilir)
+  if (autoSpeak) {
+    setTimeout(() => speakCurrent(false), 350);
+  }
+}
+
+function flipCard() { isFlipped = !isFlipped; card.classList.toggle('flipped', isFlipped); }
+
+function speakCurrent(manual = true) {
+  if (!('speechSynthesis' in window)) {
+    if (manual) audioBtn.textContent = 'Ses desteği bulunamadı';
+    return;
+  }
+  if (speaking) {
+    window.speechSynthesis.cancel();
+    speaking = false;
+    audioBtn.textContent = '▶ Bu ismi dinle';
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const item = esmaData[currentIndex];
+  const utterance = new SpeechSynthesisUtterance(item.arapca);
+  utterance.lang = 'ar-SA';
+  utterance.rate = 0.78;
+  utterance.pitch = 0.85; // biraz daha kalın/erkek tınısı
+  if (maleVoice) utterance.voice = maleVoice;
+
+  utterance.onstart = () => {
+    speaking = true;
+    audioBtn.textContent = '❚❚ Durdur';
+  };
+  utterance.onend = () => {
+    speaking = false;
+    audioBtn.textContent = '▶ Bu ismi dinle';
+  };
+  utterance.onerror = () => {
+    speaking = false;
+    audioBtn.textContent = 'Seslendirilemedi';
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+function toggleAudio(event) {
+  event.stopPropagation();
+  speakCurrent(true);
+}
+
+function nextCard() { if (currentIndex < esmaData.length - 1) { currentIndex++; renderCard(true); } }
+function prevCard() { if (currentIndex > 0) { currentIndex--; renderCard(true); } }
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowRight') nextCard();
+  else if (e.key === 'ArrowLeft') prevCard();
+  else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+});
+
+// İlk açılışta otomatik seslendirme tarayıcı politikası nedeniyle engellenebilir.
+// Bu yüzden ilk kullanıcı etkileşiminde (herhangi bir tıklama) sesi başlat.
+let firstInteractionDone = false;
+document.addEventListener('click', function initAudioOnce() {
+  if (firstInteractionDone) return;
+  firstInteractionDone = true;
+  // Sesleri tazele ve ilk kartı seslendir
+  refreshVoices();
+  setTimeout(() => speakCurrent(false), 200);
+}, { once: true });
+
+renderCard(false); // İlk yüklemede otomatik ses yok (tarayıcı engeli)
+</script>
+</body>
+</html>
